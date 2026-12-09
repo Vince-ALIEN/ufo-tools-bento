@@ -261,8 +261,19 @@ if ($total > 2) {
     $grid_classes .= ' md:grid-rows-2';
 }
 
+// Bouton « Voir plus » : même structure que le bloc ufo-button (Ufo Tools
+// Blocks), `.btn` + `.btn__icon`, pour que le thème le style comme ses autres
+// boutons. Visuel seulement (aria-hidden) : le lien de la carte est le titre.
+// Filtre `ufo_bento_button_classes` : style du bouton selon le thème
+// (par exemple `is-style-light` sur un fond foncé).
+$button_classes = (string) apply_filters(
+    'ufo_bento_button_classes',
+    'btn is-style-secondary not-prose inline-flex items-center gap-2 no-underline mt-4 self-start',
+    $attributes
+);
+
 // Génération des items via array_map
-$items = array_map(function ($post, $index) use ($total, $taxonomy) {
+$items = array_map(function ($post, $index) use ($total, $taxonomy, $button_classes) {
     $post_id = $post->ID;
 
     $col_span   = ufo_bento_col_span($index, $total);
@@ -294,12 +305,11 @@ $items = array_map(function ($post, $index) use ($total, $taxonomy) {
                 </a>
             </h2>
             <p class="not-prose mt-2 mb-0 px-0 max-w-lg line-clamp-2 text-sm/6 text-white">%s</p>
-            <span class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white" aria-hidden="true">
-                %s
-                <span class="relative w-6 h-6 rounded-full inline-flex items-center justify-center bg-secondary transition duration-200 ease-in-out motion-safe:group-hover:translate-x-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white" focusable="false">
-                        <path d="M5 12h14"></path>
-                        <path d="m12 5 7 7-7 7"></path>
+            <span class="%s" aria-hidden="true">
+                <span>%s</span>
+                <span class="btn__icon h-4 w-4 flex items-center justify-center group-hover:scale-110 transition duration-700 ease-in-out motion-reduce:transition-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right stroke-current size-4" focusable="false">
+                        <path d="m9 18 6-6-6-6"></path>
                     </svg>
                 </span>
             </span>
@@ -311,6 +321,7 @@ $items = array_map(function ($post, $index) use ($total, $taxonomy) {
         esc_url(get_permalink($post_id)),
         esc_html(get_the_title($post_id)),
         esc_html(html_entity_decode($excerpt, ENT_QUOTES, get_bloginfo('charset'))),
+        esc_attr($button_classes),
         esc_html__('Voir plus', 'ufo-tools-bento')
     );
 }, $bento_posts, array_keys($bento_posts));

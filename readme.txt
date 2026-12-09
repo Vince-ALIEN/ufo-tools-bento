@@ -4,7 +4,7 @@ Tags: gutenberg, block, tailwind
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,10 @@ Depuis les sources :
 Mettre à jour `Version` dans le fichier principal, `Stable tag`, `package.json` et le changelog ci-dessous, commiter, puis pousser le tag correspondant (`git tag v1.0.1 && git push origin v1.0.1`). Le workflow `Release` construit le zip et l'attache à la release GitHub.
 
 == Changelog ==
+
+= 1.1.1 =
+* Bouton « Voir plus » des cartes : même structure que le bloc ufo-button (`.btn` + `.btn__icon`, style `is-style-secondary`), pour que le thème le style comme ses autres boutons. Il reste visuel : le lien de la carte est son titre.
+* Filtre `ufo_bento_button_classes` : classes du bouton selon le thème.
 
 = 1.1.0 =
 * Le bloc propose de nouveau tous les types de contenu publics du site, dont les types personnalisés du thème (par exemple `administratif`), comme dans Ufo Blocks. La 1.0.x se limitait à `page`, `post` et `realisation`.
