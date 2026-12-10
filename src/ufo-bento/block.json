@@ -2,11 +2,11 @@
     "$schema": "https://schemas.wp.org/trunk/block.json",
     "apiVersion": 3,
     "name": "ufo-blocks/ufo-bento",
-    "version": "1.1.0",
+    "version": "1.2.1",
     "title": "UFO Bento",
     "category": "ufo-blocks",
     "icon": "grid-view",
-    "description": "Affiche les derniers contenus d'un type public (articles, pages, types personnalisés) dans une grille bento.",
+    "description": "Affiche les derniers contenus d'un type public (articles, pages, types personnalisés), ou de 1 à 8 contenus choisis, dans une grille bento.",
     "attributes": {
         "postType": {
             "type": "string",
@@ -27,6 +27,21 @@
         "adminCategory": {
             "type": "number",
             "default": 0
+        },
+        "mode": {
+            "type": "string",
+            "enum": [
+                "latest",
+                "manual"
+            ],
+            "default": "latest"
+        },
+        "selectedPosts": {
+            "type": "array",
+            "items": {
+                "type": "number"
+            },
+            "default": []
         },
         "postsToShow": {
             "type": "number",

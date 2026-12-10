@@ -4,7 +4,7 @@ Tags: gutenberg, block, tailwind
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Les derniers contenus d'un type public (articles, pages, types personnalisés) d
 
 Bloc `ufo-blocks/ufo-bento` extrait du plugin Ufo Blocks (jusqu'à la version 1.8.0). Le nom du bloc et ses attributs sont inchangés : les contenus existants restent valides.
 
-Rendu côté serveur ; grille prévue pour 2 éléments (une ligne) ou 5 (deux lignes), mise en page aussi correcte pour 1, 3 et 4. Tous les types de contenu publics du site sont proposés, y compris les types personnalisés du thème. Filtrage par catégorie : la première taxonomie publique et hiérarchique du type (sinon la première publique), couleur des cartes choisie dans la palette `theme.json` (contraste AA avec le texte blanc). Un thème peut fournir une image par défaut avec le filtre `ufo_bento_default_image_url`.
+Rendu côté serveur ; grille de 1 à 8 éléments sur 1 à 3 lignes. Contenus affichés : les plus récents du type, ou une sélection manuelle de 1 à 8 contenus dans l'ordre choisi. Tous les types de contenu publics du site sont proposés, y compris les types personnalisés du thème. Filtrage par catégorie : la première taxonomie publique et hiérarchique du type (sinon la première publique), couleur des cartes choisie dans la palette `theme.json` (contraste AA avec le texte blanc). Un thème peut fournir une image par défaut avec le filtre `ufo_bento_default_image_url`.
 
 Le bloc apparaît dans la catégorie « UFO Blocks » de l'éditeur, que Ufo Blocks soit installé ou non.
 
@@ -39,6 +39,14 @@ Depuis les sources :
 Mettre à jour `Version` dans le fichier principal, `Stable tag`, `package.json` et le changelog ci-dessous, commiter, puis pousser le tag correspondant (`git tag v1.0.1 && git push origin v1.0.1`). Le workflow `Release` construit le zip et l'attache à la release GitHub.
 
 == Changelog ==
+
+= 1.2.1 =
+* Titre des cartes : plus de soulignement au survol.
+* Image des cartes : léger zoom au survol, comme le bloc Instantanés (`ufo-tools-instant`). Pas d'animation si l'utilisateur réduit les animations.
+
+= 1.2.0 =
+* Sélection manuelle : réglage « Contenus affichés » → « Choisis un par un », recherche par titre, 1 à 8 contenus, ordre modifiable. Attributs `mode` et `selectedPosts`.
+* Grille de 1 à 8 éléments (5 au maximum avant) : 6 → 3+3, 7 → 2+3+2, 8 → 3+2+3. Le rendu de 1 à 5 éléments ne change pas.
 
 = 1.1.1 =
 * Bouton « Voir plus » des cartes : même structure que le bloc ufo-button (`.btn` + `.btn__icon`, style `is-style-secondary`), pour que le thème le style comme ses autres boutons. Il reste visuel : le lien de la carte est son titre.

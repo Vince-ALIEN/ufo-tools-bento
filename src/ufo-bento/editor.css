@@ -3,3 +3,24 @@
     height: 100%;
     max-width: 100%;
 }
+
+/* Sélection manuelle des contenus (panneau Réglages) */
+.ufo-bento-selected-posts__list {
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ufo-bento-selected-posts__item {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 0;
+    border-top: 1px solid #ddd;
+}
+
+.ufo-bento-selected-posts__title {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}

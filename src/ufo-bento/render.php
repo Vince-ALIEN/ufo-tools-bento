@@ -3,9 +3,13 @@
  * Server-side rendering of the `ufo-blocks/ufo-bento` block.
  * Structure basée sur le template Tailwind Plus Bento Grid.
  *
- * Ligne 1 : 2 × md:col-span-3
- * Ligne 2 : les éléments restants se partagent les 6 colonnes
- *           (3 → 1 × col-span-6, 4 → 2 × col-span-3, 5 → 3 × col-span-2)
+ * Grille de 6 colonnes, 1 à 3 lignes ; chaque ligne partage ses 6 colonnes
+ * entre ses éléments (1 → col-span-6, 2 → col-span-3, 3 → col-span-2).
+ * Éléments par ligne : 1 → 1 | 2 → 2 | 3 → 2+1 | 4 → 2+2 | 5 → 2+3
+ *                      6 → 3+3 | 7 → 2+3+2 | 8 → 3+2+3
+ *
+ * Contenus : les plus récents du type (filtrables par catégorie) ou une
+ * sélection manuelle, dans l'ordre choisi (attribut `selectedPosts`).
  *
  * Variables disponibles : $attributes, $content, $block.
  */
@@ -34,7 +38,20 @@ if (!ufo_bento_is_allowed_post_type($post_type)) {
     $post_type = 'page';
 }
 
-$posts_to_show  = min(5, max(1, absint($attributes['postsToShow'] ?? 5)));
+// Nombre maximal de cartes de la grille (même valeur que edit.js)
+$max_posts = 8;
+
+$posts_to_show = min($max_posts, max(1, absint($attributes['postsToShow'] ?? 5)));
+
+// Sélection manuelle : identifiants uniques, dans l'ordre choisi
+$selected_posts = array();
+if (($attributes['mode'] ?? 'latest') === 'manual' && is_array($attributes['selectedPosts'] ?? null)) {
+    $selected_posts = array_slice(
+        array_values(array_unique(array_filter(array_map('absint', $attributes['selectedPosts'])))),
+        0,
+        $max_posts
+    );
+}
 
 // Helper : couleurs de la palette theme.json assez sombres pour le texte blanc
 // (contraste ≥ 4.5:1, WCAG AA). Mêmes règles que edit.js.
@@ -132,54 +149,50 @@ if (!function_exists('ufo_bento_get_categories')) {
     }
 }
 
-// Helper : col-span selon la position (classes écrites en entier pour Tailwind)
-if (!function_exists('ufo_bento_col_span')) {
-    function ufo_bento_col_span($index, $total) {
-        if ($total === 1) {
-            return 'md:col-span-6';
-        }
-        if ($index < 2) {
-            return 'md:col-span-3';
-        }
-        $spans = array(1 => 'md:col-span-6', 2 => 'md:col-span-3', 3 => 'md:col-span-2');
-        return $spans[$total - 2];
-    }
-}
-
-// Helper : classes d'arrondi des coins extérieurs de la grille
-if (!function_exists('ufo_bento_corner_classes')) {
-    function ufo_bento_corner_classes($index, $total) {
-        $corner = array(
-            'top'    => 'max-md:rounded-t-4xl',
-            'bottom' => 'max-md:rounded-b-4xl',
-            'tl'     => 'md:rounded-tl-4xl',
-            'tr'     => 'md:rounded-tr-4xl',
-            'bl'     => 'md:rounded-bl-4xl',
-            'br'     => 'md:rounded-br-4xl',
+// Helper : mise en page de la grille. Pour chaque élément, sa largeur
+// (col-span) et l'arrondi des coins extérieurs de la grille. Classes écrites
+// en entier pour que Tailwind les trouve.
+if (!function_exists('ufo_bento_layout')) {
+    function ufo_bento_layout($total) {
+        $rows_by_total = array(
+            1 => array(1),
+            2 => array(2),
+            3 => array(2, 1),
+            4 => array(2, 2),
+            5 => array(2, 3),
+            6 => array(3, 3),
+            7 => array(2, 3, 2),
+            8 => array(3, 2, 3),
         );
+        $spans = array(1 => 'md:col-span-6', 2 => 'md:col-span-3', 3 => 'md:col-span-2');
+        $rows  = $rows_by_total[$total] ?? array();
+        $last_row = count($rows) - 1;
 
-        $last_of_first_row = min(1, $total - 1);
-        $first_of_last_row = $total > 2 ? 2 : 0;
-        $keys = array();
+        $layout = array();
+        foreach ($rows as $row => $count) {
+            for ($i = 0; $i < $count; $i++) {
+                $corners = array();
+                if ($row === 0 && $i === 0) {
+                    $corners[] = 'max-md:rounded-t-4xl md:rounded-tl-4xl';
+                }
+                if ($row === 0 && $i === $count - 1) {
+                    $corners[] = 'md:rounded-tr-4xl';
+                }
+                if ($row === $last_row && $i === 0) {
+                    $corners[] = 'md:rounded-bl-4xl';
+                }
+                if ($row === $last_row && $i === $count - 1) {
+                    $corners[] = 'max-md:rounded-b-4xl md:rounded-br-4xl';
+                }
+                $layout[] = array(
+                    'row'     => $row,
+                    'span'    => $spans[$count],
+                    'corners' => implode(' ', $corners),
+                );
+            }
+        }
 
-        if ($index === 0) {
-            $keys[] = 'top';
-            $keys[] = 'tl';
-        }
-        if ($index === $last_of_first_row) {
-            $keys[] = 'tr';
-        }
-        if ($index === $first_of_last_row) {
-            $keys[] = 'bl';
-        }
-        if ($index === $total - 1) {
-            $keys[] = 'bottom';
-            $keys[] = 'br';
-        }
-
-        return implode(' ', array_map(function ($key) use ($corner) {
-            return $corner[$key];
-        }, $keys));
+        return $layout;
     }
 }
 
@@ -187,7 +200,9 @@ if (!function_exists('ufo_bento_corner_classes')) {
 // sauf si un thème en fournit une via le filtre `ufo_bento_default_image_url`)
 if (!function_exists('ufo_bento_get_image')) {
     function ufo_bento_get_image($post_id, $is_above_fold, $col_span) {
-        $classes = 'not-prose absolute inset-0 -z-10 h-full w-full object-cover';
+        // Zoom au survol de la carte : même effet que le bloc Instantanés
+        // (ufo-tools-instant). La carte (overflow-hidden) rogne l'image.
+        $classes = 'not-prose absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-700 ease-out-soft group-hover:scale-105 motion-reduce:transition-none';
 
         if ($col_span === 'md:col-span-2') {
             $sizes = '(max-width: 767px) 100vw, (max-width: 1280px) 33vw, 313px';
@@ -234,15 +249,19 @@ if (!$category) {
 // Arguments de la requête WP_Query
 $args = array(
     'post_type'           => $post_type,
-    'posts_per_page'      => $posts_to_show,
+    'posts_per_page'      => $selected_posts ? count($selected_posts) : $posts_to_show,
     'post_status'         => 'publish',
     'has_password'        => false,
     'ignore_sticky_posts' => true,
     'no_found_rows'       => true,
 );
 
-// Ajouter la catégorie si spécifiée
-if ($category && $taxonomy) {
+if ($selected_posts) {
+    // Sélection manuelle : seulement ces contenus, dans l'ordre choisi
+    $args['post__in'] = $selected_posts;
+    $args['orderby']  = 'post__in';
+} elseif ($category && $taxonomy) {
+    // Plus récents, filtrés par catégorie
     $args['tax_query'] = array(array(
         'taxonomy' => $taxonomy,
         'field'    => 'term_id',
@@ -256,10 +275,11 @@ $bento_posts = $query->posts;
 $total = count($bento_posts);
 
 // Classes de la grille
-$grid_classes = 'ufo-bento-grid px-2 my-10 grid grid-cols-1 gap-4 sm:mt-16 md:grid-cols-6';
-if ($total > 2) {
-    $grid_classes .= ' md:grid-rows-2';
-}
+$layout       = ufo_bento_layout($total);
+$row_count    = $layout ? end($layout)['row'] + 1 : 0;
+$grid_rows    = array(2 => ' md:grid-rows-2', 3 => ' md:grid-rows-3');
+$grid_classes = 'ufo-bento-grid px-2 my-10 grid grid-cols-1 gap-4 sm:mt-16 md:grid-cols-6'
+    . ($grid_rows[$row_count] ?? '');
 
 // Bouton « Voir plus » : même structure que le bloc ufo-button (Ufo Tools
 // Blocks), `.btn` + `.btn__icon`, pour que le thème le style comme ses autres
@@ -273,11 +293,11 @@ $button_classes = (string) apply_filters(
 );
 
 // Génération des items via array_map
-$items = array_map(function ($post, $index) use ($total, $taxonomy, $button_classes) {
+$items = array_map(function ($post, $index) use ($layout, $taxonomy, $button_classes) {
     $post_id = $post->ID;
 
-    $col_span   = ufo_bento_col_span($index, $total);
-    $corners    = ufo_bento_corner_classes($index, $total);
+    $col_span   = $layout[$index]['span'];
+    $corners    = $layout[$index]['corners'];
     $image      = ufo_bento_get_image($post_id, $index < 4, $col_span);
     $categories = ufo_bento_get_categories($post_id, $taxonomy);
     $excerpt    = wp_trim_words(
@@ -299,7 +319,7 @@ $items = array_map(function ($post, $index) use ($total, $taxonomy, $button_clas
             <div class="absolute inset-0 -z-10 rounded-[inherit] ring-1 ring-inset ring-(--ufo-bento-color)/10" aria-hidden="true"></div>
             %s
             <h2 class="not-prose text-xl/7 font-sans font-semibold text-white line-clamp-2">
-                <a href="%s" class="not-prose no-underline text-white focus-visible:outline-none group-hover:underline" rel="bookmark">
+                <a href="%s" class="not-prose no-underline text-white focus-visible:outline-none" rel="bookmark">
                     <span class="absolute inset-0" aria-hidden="true"></span>
                     %s
                 </a>
