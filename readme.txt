@@ -4,7 +4,7 @@ Tags: gutenberg, block, tailwind
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,7 +14,7 @@ Les derniers contenus d'un type public (articles, pages, types personnalisés) d
 
 Bloc `ufo-blocks/ufo-bento` extrait du plugin Ufo Blocks (jusqu'à la version 1.8.0). Le nom du bloc et ses attributs sont inchangés : les contenus existants restent valides.
 
-Rendu côté serveur ; grille de 1 à 8 éléments sur 1 à 3 lignes. Contenus affichés : les plus récents du type, ou une sélection manuelle de 1 à 8 contenus dans l'ordre choisi. Tous les types de contenu publics du site sont proposés, y compris les types personnalisés du thème. Filtrage par catégorie : la première taxonomie publique et hiérarchique du type (sinon la première publique), couleur des cartes choisie dans la palette `theme.json` (contraste AA avec le texte blanc). Un thème peut fournir une image par défaut avec le filtre `ufo_bento_default_image_url`.
+Rendu côté serveur ; grille de 1 à 8 éléments sur 1 à 3 lignes. Contenus affichés : les plus récents du type, ou une sélection manuelle de 1 à 8 contenus dans l'ordre choisi. Tous les types de contenu publics du site sont proposés, y compris les types personnalisés du thème. Filtrage par catégorie : la première taxonomie publique et hiérarchique du type (sinon la première publique), couleur des cartes choisie dans la palette `theme.json` (contraste AA avec le texte blanc). Un thème peut fournir une image par défaut avec le filtre `ufo_bento_default_image_url`. Chaque contenu peut avoir une vidéo jouée au survol de sa carte : panneau « Vidéo au survol » de l'éditeur, ou filtre `ufo_bento_hover_video_url` (clips courts et légers conseillés : MP4 H.264, sans son, 1 à 2 Mo).
 
 Le bloc apparaît dans la catégorie « UFO Blocks » de l'éditeur, que Ufo Blocks soit installé ou non.
 
@@ -39,6 +39,10 @@ Depuis les sources :
 Mettre à jour `Version` dans le fichier principal, `Stable tag`, `package.json` et le changelog ci-dessous, commiter, puis pousser le tag correspondant (`git tag v1.0.1 && git push origin v1.0.1`). Le workflow `Release` construit le zip et l'attache à la release GitHub.
 
 == Changelog ==
+
+= 1.3.0 =
+* Vidéo au survol des cartes : panneau « Vidéo au survol » dans la colonne Document de l'éditeur, pour tout type de contenu que le bloc peut afficher (méta `_ufo_featured_video`, ID d'une vidéo de la médiathèque). La vidéo se lance au survol de la souris ou au focus clavier, par-dessus l'image mise en avant (pas de vidéo sans image), et s'arrête à la sortie. Rien n'est téléchargé avant le premier survol ; jamais sur écran tactile, en mode économie de données ou si l'utilisateur réduit les animations. Script `view.js`, chargé seulement là où le bloc est affiché.
+* Filtre `ufo_bento_hover_video_url( $url, $post_id )` : un thème peut fournir ou remplacer la vidéo d'un contenu.
 
 = 1.2.1 =
 * Titre des cartes : plus de soulignement au survol.

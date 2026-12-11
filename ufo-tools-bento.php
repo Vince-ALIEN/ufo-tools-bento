@@ -4,7 +4,7 @@
  * Description:       Bloc Gutenberg UFO Bento : derniers contenus d'un type public (articles, pages, types personnalisés), ou 1 à 8 contenus choisis, dans une grille bento (Tailwind CSS).
  * Requires at least: 6.5
  * Requires PHP:      7.4
- * Version:           1.2.1
+ * Version:           1.3.0
  * Author:            UFO Agency
  * Author URI:        https://ufo-agency.com
  * License:           GPL-2.0-or-later
@@ -20,6 +20,10 @@ if (!defined("ABSPATH")) {
 }
 
 require_once plugin_dir_path(__FILE__) . 'includes/class-ufo-tools-bento-updater.php';
+require_once plugin_dir_path(__FILE__) . 'includes/class-ufo-tools-bento-hover-video.php';
+
+// Vidéo au survol des cartes : méta, panneau de l'éditeur.
+Ufo_Tools_Bento_Hover_Video::register_hooks();
 
 // Mises à jour depuis les releases GitHub (hors is_admin() : la
 // vérification des mises à jour tourne aussi en cron).

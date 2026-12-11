@@ -7,6 +7,8 @@ module.exports = {
   ...defaultConfig,
   entry: {
     ...defaultEntryPoints,
+    // Panneau « Vidéo au survol » (includes/class-ufo-tools-bento-hover-video.php)
+    "hover-video/index": "./src/hover-video/index.js",
   },
   optimization: {
     ...defaultConfig.optimization,

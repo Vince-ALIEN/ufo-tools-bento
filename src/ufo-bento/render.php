@@ -236,6 +236,32 @@ if (!function_exists('ufo_bento_get_image')) {
     }
 }
 
+// Helper : vidéo jouée au survol de la carte, par-dessus l'image. Vidéo choisie
+// dans le panneau « Vidéo au survol » de l'éditeur, ou fournie par un thème
+// avec le filtre `ufo_bento_hover_video_url`
+// (includes/class-ufo-tools-bento-hover-video.php).
+// Rien n'est téléchargé avant le premier survol (preload="none", URL dans
+// data-src) : view.js la charge, la lance au survol de la souris ou au focus
+// clavier et l'affiche (data-playing) une fois lancée. Sans image, pas de
+// vidéo : la carte garde sa couleur unie.
+if (!function_exists('ufo_bento_get_hover_video')) {
+    function ufo_bento_get_hover_video($post_id, $image) {
+        if (!$image) {
+            return '';
+        }
+
+        $url = Ufo_Tools_Bento_Hover_Video::url($post_id);
+        if (!$url) {
+            return '';
+        }
+
+        return sprintf(
+            '<video class="not-prose absolute inset-0 -z-10 h-full w-full object-cover opacity-0 transition-opacity duration-500 ease-out-soft data-playing:opacity-100 motion-reduce:hidden" muted loop playsinline preload="none" aria-hidden="true" data-ufo-bento-video data-src="%s"></video>',
+            esc_url($url)
+        );
+    }
+}
+
 $taxonomy = ufo_bento_taxonomy($post_type);
 
 // Catégorie filtrée : `category`, ou pour les blocs enregistrés avant la 1.1.0
@@ -299,6 +325,7 @@ $items = array_map(function ($post, $index) use ($layout, $taxonomy, $button_cla
     $col_span   = $layout[$index]['span'];
     $corners    = $layout[$index]['corners'];
     $image      = ufo_bento_get_image($post_id, $index < 4, $col_span);
+    $video      = ufo_bento_get_hover_video($post_id, $image);
     $categories = ufo_bento_get_categories($post_id, $taxonomy);
     $excerpt    = wp_trim_words(
         $post->post_excerpt ?: strip_shortcodes(excerpt_remove_blocks($post->post_content)),
@@ -314,7 +341,7 @@ $items = array_map(function ($post, $index) use ($layout, $taxonomy, $button_cla
     // inset-0) : un seul lien par carte, nommé par le titre.
     return sprintf(
         '<article class="group relative isolate flex min-h-120 flex-col justify-end overflow-hidden rounded-lg bg-(--ufo-bento-color) p-10 pt-4 text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary %s %s">
-            %s
+            %s%s
             <div class="absolute inset-0 -z-10 bg-linear-to-t from-(--ufo-bento-color) via-(--ufo-bento-color)/50" aria-hidden="true"></div>
             <div class="absolute inset-0 -z-10 rounded-[inherit] ring-1 ring-inset ring-(--ufo-bento-color)/10" aria-hidden="true"></div>
             %s
@@ -337,6 +364,7 @@ $items = array_map(function ($post, $index) use ($layout, $taxonomy, $button_cla
         esc_attr($col_span),
         esc_attr($corners),
         $image,
+        $video,
         $categories_block,
         esc_url(get_permalink($post_id)),
         esc_html(get_the_title($post_id)),
