@@ -310,11 +310,18 @@ $grid_classes = 'ufo-bento-grid px-2 my-10 grid grid-cols-1 gap-4 sm:mt-16 md:gr
 // Bouton « Voir plus » : même structure que le bloc ufo-button (Ufo Tools
 // Blocks), `.btn` + `.btn__icon`, pour que le thème le style comme ses autres
 // boutons. Visuel seulement (aria-hidden) : le lien de la carte est le titre.
-// Filtre `ufo_bento_button_classes` : style du bouton selon le thème
+// Style principal ou secondaire au choix (réglage « Style du bouton »).
+// Filtre `ufo_bento_button_classes` : classes du bouton selon le thème
 // (par exemple `is-style-light` sur un fond foncé).
+// Style choisi dans l'éditeur (attribut `buttonStyle`) : `primary` ou `secondary`,
+// liste fermée (la valeur vient du contenu du bloc, comme `postType`).
+$button_style = in_array($attributes['buttonStyle'] ?? 'secondary', array('primary', 'secondary'), true)
+    ? $attributes['buttonStyle']
+    : 'secondary';
+
 $button_classes = (string) apply_filters(
     'ufo_bento_button_classes',
-    'btn is-style-secondary not-prose inline-flex items-center gap-2 no-underline mt-4 self-start',
+    'btn is-style-' . $button_style . ' not-prose inline-flex items-center gap-2 no-underline mt-4 self-start',
     $attributes
 );
 

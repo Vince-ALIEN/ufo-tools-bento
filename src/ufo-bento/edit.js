@@ -263,6 +263,18 @@ export default function Edit({ attributes, setAttributes }) {
                         />
                     )}
 
+                    <SelectControl
+                        __nextHasNoMarginBottom
+                        label={__('Style du bouton', 'ufo-tools-bento')}
+                        help={__('Bouton « Voir plus » des cartes, aux couleurs des boutons du thème.', 'ufo-tools-bento')}
+                        value={attributes.buttonStyle ?? 'secondary'}
+                        options={[
+                            { value: 'primary', label: __('Principal', 'ufo-tools-bento') },
+                            { value: 'secondary', label: __('Secondaire', 'ufo-tools-bento') },
+                        ]}
+                        onChange={(value) => setAttributes({ buttonStyle: value })}
+                    />
+
                     {!isManual && (
                         <RangeControl
                             __nextHasNoMarginBottom

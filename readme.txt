@@ -4,7 +4,7 @@ Tags: gutenberg, block, tailwind
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,9 @@ Depuis les sources :
 Mettre à jour `Version` dans le fichier principal, `Stable tag`, `package.json` et le changelog ci-dessous, commiter, puis pousser le tag correspondant (`git tag v1.0.1 && git push origin v1.0.1`). Le workflow `Release` construit le zip et l'attache à la release GitHub.
 
 == Changelog ==
+
+= 1.3.1 =
+* Réglage « Style du bouton » : bouton « Voir plus » des cartes en style principal ou secondaire (attribut `buttonStyle`, `secondary` par défaut, les blocs existants ne changent pas). Le filtre `ufo_bento_button_classes` reçoit les classes du style choisi.
 
 = 1.3.0 =
 * Vidéo au survol des cartes : panneau « Vidéo au survol » dans la colonne Document de l'éditeur, pour tout type de contenu que le bloc peut afficher (méta `_ufo_featured_video`, ID d'une vidéo de la médiathèque). La vidéo se lance au survol de la souris ou au focus clavier, par-dessus l'image mise en avant (pas de vidéo sans image), et s'arrête à la sortie. Rien n'est téléchargé avant le premier survol ; jamais sur écran tactile, en mode économie de données ou si l'utilisateur réduit les animations. Script `view.js`, chargé seulement là où le bloc est affiché.
