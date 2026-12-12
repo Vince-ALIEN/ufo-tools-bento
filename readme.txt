@@ -4,7 +4,7 @@ Tags: gutenberg, block, tailwind
 Requires at least: 6.5
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,10 @@ Depuis les sources :
 Mettre à jour `Version` dans le fichier principal, `Stable tag`, `package.json` et le changelog ci-dessous, commiter, puis pousser le tag correspondant (`git tag v1.0.1 && git push origin v1.0.1`). Le workflow `Release` construit le zip et l'attache à la release GitHub.
 
 == Changelog ==
+
+= 1.3.2 =
+* Réglage « Niveau des titres des cartes » : H2 (par défaut), H3 ou H4, pour un bloc placé sous un titre de section (attribut `titleLevel`).
+* Réglage « Bloc placé plus bas dans la page » : toutes les images en chargement différé (attribut `lazyImages`, désactivé par défaut). Sans ce réglage, les 4 premières images se chargent tout de suite, comme avant.
 
 = 1.3.1 =
 * Réglage « Style du bouton » : bouton « Voir plus » des cartes en style principal ou secondaire (attribut `buttonStyle`, `secondary` par défaut, les blocs existants ne changent pas). Le filtre `ufo_bento_button_classes` reçoit les classes du style choisi.

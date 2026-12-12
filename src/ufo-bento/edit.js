@@ -12,6 +12,7 @@ import {
     PanelBody,
     RangeControl,
     SelectControl,
+    ToggleControl,
 } from '@wordpress/components';
 import { useDebounce } from '@wordpress/compose';
 import { useSelect } from '@wordpress/data';
@@ -262,6 +263,27 @@ export default function Edit({ attributes, setAttributes }) {
                             }
                         />
                     )}
+
+                    <SelectControl
+                        __nextHasNoMarginBottom
+                        label={__('Niveau des titres des cartes', 'ufo-tools-bento')}
+                        help={__('H3 si le bloc est placé sous un titre de section (H2).', 'ufo-tools-bento')}
+                        value={String(attributes.titleLevel ?? 2)}
+                        options={[
+                            { value: '2', label: 'H2' },
+                            { value: '3', label: 'H3' },
+                            { value: '4', label: 'H4' },
+                        ]}
+                        onChange={(value) => setAttributes({ titleLevel: Number(value) })}
+                    />
+
+                    <ToggleControl
+                        __nextHasNoMarginBottom
+                        label={__('Bloc placé plus bas dans la page', 'ufo-tools-bento')}
+                        help={__('Les images se chargent quand le visiteur approche du bloc, sans ralentir le haut de la page.', 'ufo-tools-bento')}
+                        checked={!!attributes.lazyImages}
+                        onChange={(value) => setAttributes({ lazyImages: value })}
+                    />
 
                     <SelectControl
                         __nextHasNoMarginBottom

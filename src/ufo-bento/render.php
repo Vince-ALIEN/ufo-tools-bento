@@ -326,12 +326,22 @@ $button_classes = (string) apply_filters(
 );
 
 // Génération des items via array_map
-$items = array_map(function ($post, $index) use ($layout, $taxonomy, $button_classes) {
+// Niveau des titres des cartes (h2 par défaut, h3 ou h4 sous un titre de section).
+$title_level = in_array((int) ($attributes['titleLevel'] ?? 2), array(2, 3, 4), true)
+    ? (int) $attributes['titleLevel']
+    : 2;
+$title_tag = 'h' . $title_level;
+
+// Bloc placé plus bas dans la page : toutes les images en chargement différé.
+// Sinon, les 4 premières sont chargées tout de suite (bloc en haut de page).
+$lazy_images = !empty($attributes['lazyImages']);
+
+$items = array_map(function ($post, $index) use ($layout, $taxonomy, $button_classes, $title_tag, $lazy_images) {
     $post_id = $post->ID;
 
     $col_span   = $layout[$index]['span'];
     $corners    = $layout[$index]['corners'];
-    $image      = ufo_bento_get_image($post_id, $index < 4, $col_span);
+    $image      = ufo_bento_get_image($post_id, !$lazy_images && $index < 4, $col_span);
     $video      = ufo_bento_get_hover_video($post_id, $image);
     $categories = ufo_bento_get_categories($post_id, $taxonomy);
     $excerpt    = wp_trim_words(
@@ -352,12 +362,12 @@ $items = array_map(function ($post, $index) use ($layout, $taxonomy, $button_cla
             <div class="absolute inset-0 -z-10 bg-linear-to-t from-(--ufo-bento-color) via-(--ufo-bento-color)/50" aria-hidden="true"></div>
             <div class="absolute inset-0 -z-10 rounded-[inherit] ring-1 ring-inset ring-(--ufo-bento-color)/10" aria-hidden="true"></div>
             %s
-            <h2 class="not-prose text-xl/7 font-sans font-semibold text-white line-clamp-2">
+            <%s class="not-prose text-xl/7 font-sans font-semibold text-white line-clamp-2">
                 <a href="%s" class="not-prose no-underline text-white focus-visible:outline-none" rel="bookmark">
                     <span class="absolute inset-0" aria-hidden="true"></span>
                     %s
                 </a>
-            </h2>
+            </%s>
             <p class="not-prose mt-2 mb-0 px-0 max-w-lg line-clamp-2 text-sm/6 text-white">%s</p>
             <span class="%s" aria-hidden="true">
                 <span>%s</span>
@@ -373,8 +383,10 @@ $items = array_map(function ($post, $index) use ($layout, $taxonomy, $button_cla
         $image,
         $video,
         $categories_block,
+        $title_tag,
         esc_url(get_permalink($post_id)),
         esc_html(get_the_title($post_id)),
+        $title_tag,
         esc_html(html_entity_decode($excerpt, ENT_QUOTES, get_bloginfo('charset'))),
         esc_attr($button_classes),
         esc_html__('Voir plus', 'ufo-tools-bento')
